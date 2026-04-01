@@ -1,18 +1,19 @@
-const mongoose = require("mongoose")
+const Database = require('better-sqlite3')
+const path = require('path')
 
-const connectDB = async () => {
-  try {
+const dbPath = path.join(__dirname, 'data.sqlite')
 
-    await mongoose.connect("mongodb://127.0.0.1:27017/authDB")
+const db = new Database(dbPath)
 
-    console.log("MongoDB Connected")
+// Initialize users table
+db.exec(`
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT UNIQUE NOT NULL,
+  password TEXT NOT NULL
+);
+`)
 
-  } catch (error) {
+console.log('✅ SQLite DB ready at', dbPath)
 
-    console.log(error)
-    process.exit(1)
-
-  }
-}
-
-module.exports = connectDB
+module.exports = db

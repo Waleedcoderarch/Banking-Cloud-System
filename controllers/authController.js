@@ -16,7 +16,7 @@ exports.register = async (req, res) => {
     }
 
     // check existing user
-    const existingUser = await User.findOne({ email });
+    const existingUser = User.findOne({ email });
 
     if (existingUser) {
       return res.status(400).json({ message: "User already exists" });
@@ -24,21 +24,19 @@ exports.register = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const user = new User({
+    const user = User.create({
       email,
       password: hashedPassword
     });
 
-    await user.save();
-
-    res.json({ message: "User registered successfully" });
+    res.json({ message: "User registered successfully", user });
 
   } catch (err) {
 
     console.log("REGISTER ERROR:", err);
 
     res.status(500).json({
-      error: "Registration failed",
+      message: "Registration failed",
       details: err.message
     });
 
@@ -59,23 +57,27 @@ exports.login = async (req, res) => {
       return res.status(400).json({ message: "Email and password required" });
     }
 
-    const user = await User.findOne({ email });
+    const user = User.findOne({ email });
 
     if (!user) {
       return res.status(400).json({ message: "User not found" });
     }
 
+    console.log('FOUND USER:', { id: user.id, email: user.email });
+
     const match = await bcrypt.compare(password, user.password);
+
+    console.log('PASSWORD MATCH:', match);
 
     if (!match) {
       return res.status(400).json({ message: "Invalid password" });
     }
 
     const token = jwt.sign(
-  { id: user._id },
-  process.env.JWT_SECRET,
-  { expiresIn: "1h" }
-);
+      { id: user.id },
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" }
+    );
 
     res.json({
       message: "Login successful",
@@ -84,9 +86,9 @@ exports.login = async (req, res) => {
 
   } catch (err) {
 
-    console.log("LOGIN ERROR:", err);
+    console.error("LOGIN ERROR:", err && err.stack ? err.stack : err);
 
-    res.status(500).json({ error: "Login failed" });
+    res.status(500).json({ message: "Login failed" });
 
   }
 };
