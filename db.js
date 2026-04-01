@@ -1,19 +1,37 @@
-const Database = require('better-sqlite3')
-const path = require('path')
+// DB abstraction: supports MongoDB (via MONGO_URI) or SQLite (default)
+if (process.env.DB && process.env.DB.toLowerCase() === 'mongo') {
+  // For Mongo, ensure mongoose is connected in this module
+  const mongoose = require('mongoose')
 
-const dbPath = path.join(__dirname, 'data.sqlite')
+  const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/authDB'
 
-const db = new Database(dbPath)
+  mongoose.connect(mongoUri)
+    .then(() => console.log('✅ MongoDB Connected'))
+    .catch(err => {
+      console.error('❌ MongoDB connection error:', err.message)
+      process.exit(1)
+    })
 
-// Initialize users table
-db.exec(`
-CREATE TABLE IF NOT EXISTS users (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  email TEXT UNIQUE NOT NULL,
-  password TEXT NOT NULL
-);
-`)
+  module.exports = mongoose
 
-console.log('✅ SQLite DB ready at', dbPath)
+} else {
+  const Database = require('better-sqlite3')
+  const path = require('path')
 
-module.exports = db
+  const dbPath = path.join(__dirname, 'data.sqlite')
+
+  const db = new Database(dbPath)
+
+  // Initialize users table
+  db.exec(`
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL
+  );
+  `)
+
+  console.log('✅ SQLite DB ready at', dbPath)
+
+  module.exports = db
+}
