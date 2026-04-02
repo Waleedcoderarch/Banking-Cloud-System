@@ -1,24 +1,13 @@
-FROM node:20-alpine
-
-WORKDIR /app
-
-# install production deps
-COPY package*.json ./
-RUN npm ci --only=production
-
-COPY . .
-
-ENV PORT=5000
-EXPOSE 5000
-
-CMD ["node", "server.js"]
-FROM node:18
+FROM node:20
 
 WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm install
+# 🔥 install build tools for native modules
+RUN apt-get update && apt-get install -y python3 make g++ \
+    && npm install \
+    && apt-get clean
 
 COPY . .
 

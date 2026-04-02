@@ -1,13 +1,23 @@
-FROM node:20
+# Stage 1: Build
+FROM node:20 AS build
 
 WORKDIR /app
 
 COPY package*.json ./
-# install with legacy-peer-deps to avoid eslint peer conflicts
 RUN npm install --legacy-peer-deps
 
 COPY . .
+RUN npm run build
+
+# Stage 2: Serve
+FROM node:20
+
+WORKDIR /app
+
+RUN npm install -g serve
+
+COPY --from=build /app/dist ./dist
 
 EXPOSE 5173
 
-CMD ["npm", "run", "dev"]
+CMD ["serve", "-s", "dist", "-l", "5173"]
