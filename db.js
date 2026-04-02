@@ -17,10 +17,16 @@ if (process.env.DB && process.env.DB.toLowerCase() === 'mongo') {
 } else {
   const Database = require('better-sqlite3')
   const path = require('path')
+  const fs = require('fs')
 
-  const dbPath = path.join(__dirname, 'data.sqlite')
+  const defaultDir = path.join(__dirname, 'data')
+  const sqlitePath = process.env.SQLITE_PATH || path.join(defaultDir, 'data.sqlite')
 
-  const db = new Database(dbPath)
+  // ensure directory exists when a directory portion is present
+  const dir = path.dirname(sqlitePath)
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
+
+  const db = new Database(sqlitePath)
 
   // Initialize users table
   db.exec(`
@@ -31,7 +37,7 @@ if (process.env.DB && process.env.DB.toLowerCase() === 'mongo') {
   );
   `)
 
-  console.log('✅ SQLite DB ready at', dbPath)
+  console.log('✅ SQLite DB ready at', sqlitePath)
 
   module.exports = db
 }

@@ -1,9 +1,10 @@
-FROM node:18
+FROM node:20
 
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install
+# install with legacy-peer-deps to avoid eslint peer conflicts
+RUN npm install --legacy-peer-deps
 
 COPY . .
 
